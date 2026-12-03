@@ -1,5 +1,3 @@
-from typing import Dict, Set
-
 # the grid's coordinates start from (0,0). The x-axis
 # increases as you go right, and the y-axis increases
 # as you go down. So, for a 5x5 grid, the corners are:
@@ -16,17 +14,17 @@ from typing import Dict, Set
 #   0: {0, 4},
 #   4: {0, 4},
 # }
-tree_coords: Dict[int, Set[int]] = {}
+tree_coords: dict[int, set[int]] = {}
 grid_size = None
 
 with open("./src/20261203.txt", "r") as f:
-    for x, row in enumerate(f.readlines()):
+    for y, row in enumerate(f.readlines()):
         # Assume the grid is a square, so the size
         # of the first row is also the size of every
         # other row/column.
         if grid_size is None:
             grid_size = len(row)
-        for y, cell in enumerate(row):
+        for x, cell in enumerate(row):
             # Pound symbols represent trees. Periods represent
             # an empty space, but we'll treat anything else as
             # unimportant for now.
