@@ -97,14 +97,14 @@ for raw_button in stdin.read().strip().split(" "):
         raise Exception(f"Unexpected button: [{raw_button}]")
 
 
-seen_numbers_queue = deque(["0"])
+seen_numbers_stack = ["0"]
 seen_numbers = {"0"}
 
 for i in range(3):
     things_to_add_to_queue = []
 
-    while seen_numbers_queue:
-        top_of_stack = seen_numbers_queue.popleft()
+    while seen_numbers_stack:
+        top_of_stack = seen_numbers_stack.pop()
         for button in buttons:
             result = button.update(top_of_stack)
             if result in seen_numbers:
@@ -113,6 +113,6 @@ for i in range(3):
             things_to_add_to_queue.append(result)
             seen_numbers.add(result)
 
-    seen_numbers_queue.extend(things_to_add_to_queue)
+    seen_numbers_stack.extend(things_to_add_to_queue)
 
-print(sum(int(x) for x in seen_numbers))
+print("Part 1 Answer =", sum(int(x) for x in seen_numbers))
