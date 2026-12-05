@@ -1,65 +1,31 @@
 from sys import stdin
-from itertools import product, batched
-
-
-def replace_illegible(barcode: str, items: tuple) -> str:
-    next_item_index = 0
-    new_barcode = ""
-    for character in barcode:
-        if character != "?":
-            new_barcode += character
-        else:
-            new_barcode += items[next_item_index]
-            next_item_index += 1
-    return new_barcode
+import itertools
 
 
 def find_shortest_repeating_length(barcode: str) -> int:
-    for i in range(1, len(barcode)):
-        batches = list(batched(barcode, i))
-        batch_to_check = batches[0]
-        is_pattern = True
-        for batch in batches[1:]:
-            if batch == batch_to_check:
-                continue
-            if (
-                len(batch) < len(batch_to_check)
-                and batch == batch_to_check[: len(batch)]
-            ):
-                continue
-            is_pattern = False
-            break
-        if is_pattern:
-            return len(batch_to_check)
+    for length_of_solution in range(1, len(barcode)):
+        zipped_batches = itertools.zip_longest(
+            *itertools.batched(barcode, length_of_solution), fillvalue="?"
+        )
+        colors_in_all_zipped_batches = map(lambda colors: set(colors), zipped_batches)
+        is_all_the_same = map(
+            lambda colors_in_batch: (
+                len(colors_in_batch) == 1
+                or ("?" in colors_in_batch and len(colors_in_batch) == 2)
+            ),
+            colors_in_all_zipped_batches,
+        )
+        if all(is_all_the_same):
+            return length_of_solution
+
     return len(barcode)
 
 
-barcodes = ["".join(line.strip() for line in stdin)]
+part_1_barcodes = [line.strip() for line in stdin]
+part_2_barcode = "".join(part_1_barcodes)
 
-count = 0
-
-for barcode in barcodes:
-    colors_in_barcode = set(barcode)
-    # treat _all_ question marks if each letter
-    # was a single color. which means that it
-    # could be simplified down to one character.
-    if colors_in_barcode == {"?"}:
-        count += 1
-        continue
-    # same if it's all question marks, but one _type_
-    # of color appears at least once. that can be simplified
-    # down to one character.
-    if "?" in colors_in_barcode and len(colors_in_barcode) == 2:
-        count += 1
-        continue
-    if len(colors_in_barcode) == 1:
-        count += 1
-        continue
-
-    # otherwise... we brute force it!
-    count += min(
-        find_shortest_repeating_length(replace_illegible(barcode, perm))
-        for perm in product(colors_in_barcode - {"?"}, repeat=barcode.count("?"))
-    )
-
-print("Total Count =", count)
+print(
+    "Part 1 Answer =",
+    sum(find_shortest_repeating_length(barcode) for barcode in part_1_barcodes),
+)
+print("Part 2 Answer =", find_shortest_repeating_length(part_2_barcode))
