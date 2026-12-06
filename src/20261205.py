@@ -1,4 +1,3 @@
-from collections import deque
 import re
 from sys import stdin
 
@@ -101,7 +100,7 @@ seen_numbers_stack = ["0"]
 seen_numbers = {"0"}
 
 for i in range(3):
-    things_to_add_to_queue = []
+    seen_this_iteration = []
 
     while seen_numbers_stack:
         top_of_stack = seen_numbers_stack.pop()
@@ -109,10 +108,25 @@ for i in range(3):
             result = button.update(top_of_stack)
             if result in seen_numbers:
                 continue
-            print(f"{top_of_stack} {button} {result}")
-            things_to_add_to_queue.append(result)
+            seen_this_iteration.append(result)
             seen_numbers.add(result)
 
-    seen_numbers_stack.extend(things_to_add_to_queue)
+    seen_numbers_stack.extend(seen_this_iteration)
 
 print("Part 1 Answer =", sum(int(x) for x in seen_numbers))
+
+# part 2
+
+seen_numbers_stack = ["0"]
+seen_numbers = {"0"}
+
+while seen_numbers_stack:
+    top_of_stack = seen_numbers_stack.pop()
+    for button in buttons:
+        result = button.update(top_of_stack)
+        if result in seen_numbers or len(result) >= 5:
+            continue
+        seen_numbers_stack.append(result)
+        seen_numbers.add(result)
+
+print("Part 2 Answer =", sum(int(x) for x in seen_numbers))
